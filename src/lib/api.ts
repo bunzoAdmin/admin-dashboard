@@ -326,6 +326,7 @@ export const api = {
       opens_at?: string;
       closes_at?: string;
       presence_radius_meters?: number;
+      is_raining?: boolean;
     }
   ) => request<Darkstore>(`/admin/darkstores/${encodeURIComponent(id)}`, { method: 'PATCH', body }),
   activateDarkstore: (id: string) =>

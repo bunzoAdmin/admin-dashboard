@@ -39,6 +39,8 @@ function ManageStorePageContent() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [activating, setActivating] = useState(false);
   const [activateError, setActivateError] = useState<string | null>(null);
+  const [rainSaving, setRainSaving] = useState(false);
+  const [rainError, setRainError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!store) return;
@@ -180,6 +182,25 @@ function ManageStorePageContent() {
     }
   }
 
+  async function toggleRain() {
+    if (!store || rainSaving) return;
+    setRainSaving(true);
+    setRainError(null);
+    const next = !store.is_raining;
+    try {
+      const updated = await api.updateDarkstore(store.darkstore_id, { is_raining: next });
+      setStore(updated);
+      setStores((prev) =>
+        prev.map((s) => (s.darkstore_id === updated.darkstore_id ? { ...s, is_raining: updated.is_raining } : s)),
+      );
+      toast.push('success', updated.is_raining ? 'Rain turned on.' : 'Rain turned off.');
+    } catch (err) {
+      setRainError(err instanceof ApiClientError ? err.message : 'Failed to update rain.');
+    } finally {
+      setRainSaving(false);
+    }
+  }
+
   async function deactivate() {
     if (!store) return;
     setActivating(true);
@@ -225,6 +246,7 @@ function ManageStorePageContent() {
               <option key={s.darkstore_id} value={s.darkstore_id}>
                 {s.name} — #{s.darkstore_id}
                 {s.is_active ? '' : ' (inactive)'}
+                {s.is_raining ? ' (raining)' : ''}
               </option>
             ))}
           </select>
@@ -256,7 +278,10 @@ function ManageStorePageContent() {
               <h2 className="text-base font-semibold text-gray-900">
                 {store.name} <span className="font-mono text-gray-400">#{store.darkstore_id}</span>
               </h2>
-              <Badge tone={store.is_active ? 'green' : 'gray'}>{store.is_active ? 'Active' : 'Inactive'}</Badge>
+              <span className="flex items-center gap-2">
+                {store.is_raining && <Badge tone="blue">Raining</Badge>}
+                <Badge tone={store.is_active ? 'green' : 'gray'}>{store.is_active ? 'Active' : 'Inactive'}</Badge>
+              </span>
             </div>
 
             {saveError && <ErrorBox message={saveError} />}
@@ -326,6 +351,13 @@ function ManageStorePageContent() {
 
           <Card className="max-w-xl space-y-3">
             <h2 className="text-base font-semibold text-gray-900">Status</h2>
+            {rainError && <ErrorBox message={rainError} />}
+            <p className="text-sm text-gray-500">
+              Rain is a customer-facing flag. It does not close the store or change the ETA, and it stays on until you turn it off.
+            </p>
+            <button type="button" className="btn-ghost" onClick={toggleRain} disabled={rainSaving}>
+              {rainSaving ? <Spinner className="h-4 w-4" /> : store.is_raining ? 'Turn rain off' : 'Turn rain on'}
+            </button>
             {activateError && <ErrorBox message={activateError} />}
             {!store.activation_ready && store.activation_blockers && store.activation_blockers.length > 0 && (
               <p className="text-sm text-amber-700">Cannot activate: {store.activation_blockers.join('; ')}</p>

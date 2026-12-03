@@ -26,6 +26,7 @@ export interface Darkstore {
   polygon: { lat: number; lng: number }[] | null;
   presence_radius_meters: number;
   is_active: boolean;
+  is_raining: boolean;
   opens_at: string;
   closes_at: string;
   created_at: string;
