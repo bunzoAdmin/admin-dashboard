@@ -411,6 +411,7 @@ export interface ShowcaseGroupResponse {
   isActive: boolean;
   showOnHome?: boolean;
   showOnCart?: boolean;
+  freeSample?: boolean;
   products: ProductResponse[];
   createdAt?: string;
   updatedAt?: string;
@@ -426,6 +427,7 @@ export interface CreateShowcaseGroupRequest {
   isActive: boolean;
   showOnHome: boolean;
   showOnCart: boolean;
+  freeSample: boolean;
 }
 
 export interface UpdateShowcaseGroupRequest {
@@ -438,6 +440,7 @@ export interface UpdateShowcaseGroupRequest {
   isActive?: boolean;
   showOnHome?: boolean;
   showOnCart?: boolean;
+  freeSample?: boolean;
 }
 
 export interface AddShowcaseItemsRequest {

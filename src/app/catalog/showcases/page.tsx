@@ -83,6 +83,7 @@ export default function ShowcasesPage() {
                   <span className="text-xs font-medium uppercase tracking-wide text-gray-400">Surfaces</span>
                   {group.showOnHome !== false && <Badge tone="gray">Home</Badge>}
                   {group.showOnCart && <Badge tone="gray">Cart</Badge>}
+                  {group.freeSample && <Badge tone="green">Free sample</Badge>}
                 </p>
                 {group.displayTitle && (
                   <p>

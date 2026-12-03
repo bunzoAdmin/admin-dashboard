@@ -139,6 +139,7 @@ export default function ShowcaseDetailPage() {
               <dd className="mt-0.5 flex flex-wrap gap-1.5 text-gray-800">
                 {group.showOnHome !== false && <Badge tone="gray">Home</Badge>}
                 {group.showOnCart && <Badge tone="gray">Cart</Badge>}
+                {group.freeSample && <Badge tone="green">Free sample</Badge>}
               </dd>
             </div>
             <div>

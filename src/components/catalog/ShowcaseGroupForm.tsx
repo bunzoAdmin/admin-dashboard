@@ -26,6 +26,7 @@ interface ShowcaseGroupFormState {
   isActive: boolean;
   showOnHome: boolean;
   showOnCart: boolean;
+  freeSample: boolean;
 }
 
 const EMPTY_FORM: ShowcaseGroupFormState = {
@@ -37,7 +38,8 @@ const EMPTY_FORM: ShowcaseGroupFormState = {
   priority: '0',
   isActive: true,
   showOnHome: true,
-  showOnCart: false
+  showOnCart: false,
+  freeSample: false
 };
 
 function groupToForm(g: ShowcaseGroupResponse): ShowcaseGroupFormState {
@@ -50,7 +52,8 @@ function groupToForm(g: ShowcaseGroupResponse): ShowcaseGroupFormState {
     priority: String(g.priority ?? 0),
     isActive: g.isActive,
     showOnHome: g.showOnHome !== false,
-    showOnCart: g.showOnCart === true
+    showOnCart: g.showOnCart === true,
+    freeSample: g.freeSample === true
   };
 }
 
@@ -118,7 +121,8 @@ export function ShowcaseGroupForm({ editing, stayOnPage, onSaved }: ShowcaseGrou
           priority,
           isActive: form.isActive,
           showOnHome: form.showOnHome,
-          showOnCart: form.showOnCart
+          showOnCart: form.showOnCart,
+          freeSample: form.showOnCart && form.freeSample
         };
         const saved = await catalogApi.updateShowcaseGroup(editing.id, body);
         onSaved?.(saved);
@@ -133,7 +137,8 @@ export function ShowcaseGroupForm({ editing, stayOnPage, onSaved }: ShowcaseGrou
           priority,
           isActive: form.isActive,
           showOnHome: form.showOnHome,
-          showOnCart: form.showOnCart
+          showOnCart: form.showOnCart,
+          freeSample: form.showOnCart && form.freeSample
         };
         const created = await catalogApi.createShowcaseGroup(body);
         router.push(`/catalog/showcases/${created.id}`);
@@ -248,10 +253,24 @@ export function ShowcaseGroupForm({ editing, stayOnPage, onSaved }: ShowcaseGrou
                 type="checkbox"
                 className="h-4 w-4 rounded border-gray-300"
                 checked={form.showOnCart}
-                onChange={(e) => set('showOnCart', e.target.checked)}
+                onChange={(e) => {
+                  const showOnCart = e.target.checked;
+                  setForm((f) => ({ ...f, showOnCart, freeSample: showOnCart ? f.freeSample : false }));
+                }}
               />
               <span className="text-sm text-gray-700">Cart / checkout</span>
             </label>
+            {form.showOnCart && (
+              <label className="ml-6 flex items-center gap-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 rounded border-gray-300"
+                  checked={form.freeSample}
+                  onChange={(e) => set('freeSample', e.target.checked)}
+                />
+                <span className="text-sm text-gray-700">Free sample</span>
+              </label>
+            )}
           </div>
         </Field>
       </div>
